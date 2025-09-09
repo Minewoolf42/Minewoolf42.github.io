@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zombie Shooter</title>
+  <style>
+    canvas {
+      display: block;
+      margin: 0 0;
+      background: #333;
+    }
+    video {
+      width:100vw;
+      height:80vh;
+    }
+    button {
+	background: #ffff00;
+	width:80vw;
+	height:20vh;
+	font-size: 10vh;
+	color:#0000ff;
+    }
+    p {
+      font-size: 3vh;
+      color: #00ff00;
+    }
+    .texts {
+      position: fixed;
+      top: 5vh;
+      left: 5vw;
+      display: inline;
+      align-items: center;
+    }
+    .controls {
+      position: fixed;
+      bottom: 20vh;
+      left: 10vw;
+      display: flex;
+      align-items: center;
+    }
+    .joystick {
+      width: 100px;
+      height: 100px;
+      background: rgba(0, 255, 255, 0.1);
+      border: 2px solid rgba(0, 255, 255, 0.3);
+      border-radius: 50%;
+      position: relative;
+      touch-action: none;
+    }
+    .joystick-handle {
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 0, 255, 0.8);
+      border-radius: 50%;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .fire-button {
+      width: 70px;
+      height: 70px;
+      background: rgba(255, 0, 0, 0.5);
+      border-radius: 50%;
+      margin-left: 60vw;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: bold;
+      touch-action: none;
+    }
+    .fire-button:active {
+      background: rgba(255, 0, 0, 1.0);
+    }
+    .act-button:active {
+      background: rgba(191, 255, 0, 1.0);
+    }
+    .act-button {
+      width: 70px;
+      height: 70px;
+      background: rgba(191, 255, 0, 0.5);
+      border-radius: 50%;
+      margin-bottom: 20vh;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: bold;
+      touch-action: none;
+    }
+    .menu {
+      position: fixed;
+      top: 5vh;
+      right: 5vw;
+      width:50px;
+      height:50px;
+    }
+    body {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+     -khtml-user-select: none;
+       -moz-user-select: none;
+        -ms-user-select: none;
+            user-select: none;
+	overflow: hidden;
+    }
+  </style>
+</head>
+<body onclick="document.getElementById('meme').play();document.getElementById('music').play();document.body.onclick=''">
+  <video onended="startgame()" ondblclick="startgame()" id="meme"></video>
+  <audio id="music" loop></audio>
+  <span id="game"></span>
+  <span id="cheat"></span>
+  <script>
+//http://f1059512.xsph.ru/Nikolaychik/php.js crossorigin
+onload=function arche(){
+	codes={'clockman':'skibidi','pikachu':'infinity','piroshog':'piros','Ye':'lucas','BEK':'bek'}
+	//consts
+    width = innerWidth;
+    height = Math.floor(innerHeight*0.8);
+	maxHP=100
+        levels=['skibidi','duck_of_negr','hacker']
+    bulletSpeed = 10;
+    bulletDamage=1
+    bulletWidth=20
+    bulletHeight=10
+    player = {
+      x: 0,
+      y: height / 2,
+      speedx: 0,
+      speedy: 0,
+      width: 50,
+      height: 50,
+      speed: 1,
+	action: 'swords',
+    };
+    player.image = "images/player.jpg";
+	//vision
+	if(localStorage.getItem('infinity')=='true'){maxHP=999999999}
+	if(localStorage.getItem('skibidi')=='true'){
+	basicimg={'win':"images/photo_2025-05-14_07-32-08.jpg",'lose':"images/photo_2024-12-08_19-35-25.jpg",'bullet':"skibidi/Plunger-Transparent-Images.png",}
+	basicmedia={'intro':"skibidi/skibidi-toilet_ahT2xbXn.mp4",'firstlvl':"skibidi/Saddam - Skibidi Toilet.mp3",}
+	levels.splice(1,0,'skibidi2')
+        player.image = "skibidi/PlungermanRedTie.png";
+	bulletSpeed = 12.5
+	bulletDamage = 0.5
+	player.width=30
+	player.speed=2.5
+	player.action='speed'
+	skibidiupgrade=setInterval(function tryupgrade(){if(level>1){
+        player.image = "skibidi/8671a899ffe34816b21b7ff2f68a2011.jpg";
+	bulletSpeed = 7.5
+	bulletDamage = 1
+	player.width=50
+	player.speed=2
+	player.action='pause'
+	clearInterval(skibidiupgrade)
+}},100)
+	
+	}else if(localStorage.getItem('bek')=='true'){
+	basicimg={'win':"images/photo_2025-05-14_07-32-08.jpg",'lose':"images/photo_2025-05-14_07-31-47.jpg",'bullet':"gamers/2edabf0882fd11ed81a400155d006702_6a32971d876f11ed81a400155d006702.png",}
+	basicmedia={'intro':"gamers/Rick_Roll_Video_Meme_Template_V1.mp4",'firstlvl':"gamers/voice.mp3",}
+	player.image = "gamers/pers.jpg";
+	bulletSpeed = 15
+	bulletDamage = 0.75
+	player.speed=2
+	player.action='shawuha'
+	}else if(localStorage.getItem('lucas')=='true'){
+	basicimg={'win':"images/photo_2025-05-14_07-32-08.jpg",'lose':"images/photo_2025-05-14_07-31-47.jpg",'bullet':"gamers/IMG_0454.png",}
+	basicmedia={'intro':"gamers/photo_2025-01-16_21-55-07.mp4",'firstlvl':"gamers/Kanye_West_-_Good_Morning_48270242.mp3",}
+	player.image = "gamers/photo_2025-01-16_21-57-06.jpg";
+	bulletSpeed = 5
+	bulletDamage = 3
+	player.speed=1
+	player.action='summon'
+	}else if(localStorage.getItem('piros')=='true'){
+	basicimg={'win':"images/photo_2025-05-14_07-32-08.jpg",'lose':"images/photo_2025-05-14_07-31-47.jpg",'bullet':"gamers/pngtree-fire-ball-flame-from-burning-fuel-png-image_13083056.png",}
+	basicmedia={'intro':"music/55a48a29-00d8-4415-9c84-778d5e2190f0_watermarked.mp4",'firstlvl':"gamers/bp_MUS_Pyroshog.ogg",}
+	player.image = "gamers/frame_24_delay-0.07s.jpg";
+    bulletWidth=10
+    bulletHeight=10
+	bulletSpeed = 10
+	bulletDamage = 2
+	player.speed=0.5
+	player.action='charge'
+	}else if(localStorage.getItem('god')=='true'){
+	basicimg={'win':"images/photo_2025-05-14_07-32-08.jpg",'lose':"images/photo_2025-05-14_07-31-47.jpg",'bullet':"images/0d0b1d25320c582d75381cb8cef06a5e.jpg",}
+	basicmedia={'intro':"music/55a48a29-00d8-4415-9c84-778d5e2190f0_watermarked.mp4",'firstlvl':"music/boss.mp3",}
+	}else{
+	basicimg={'win':"images/photo_2025-05-14_07-32-08.jpg",'lose':"images/photo_2024-12-08_19-35-25.jpg",'bullet':"images/0d0b1d25320c582d75381cb8cef06a5e.jpg",}
+	basicmedia={'intro':"music/photo_2024-11-01_06-34-04.mp4",'firstlvl':"music/Smeshariki_-_Ot_vinta_revers_72719700.mp3",}
+	}
+	document.getElementById('meme').src=basicmedia.intro
+	document.getElementById('music').src=basicmedia.firstlvl
+}
+function startgame(){
+    document.getElementById("meme").remove()
+    mememustimer=document.getElementById("music").currentTime
+    docbase='<canvas id="gameCanvas"></canvas><img class="menu" id="menu" src="images/1747163259278.png" onclick="menu()"><div class="texts"><p id="HP">HP: 100</p><p id="score">Score: 0</p><p id="level">Level: skibidi</p></div><div class="controls"><div class="joystick" id="joystick"><div class="joystick-handle"></div></div><div class="fire-button" id="fireButton">FIRE</div><div class="act-button" id="actButton">ACT</div></div>'
+    document.getElementById("game").innerHTML=docbase
+    canvas = document.getElementById("gameCanvas");
+    ctx = canvas.getContext("2d");
+
+    // Размеры игрового поля
+    canvas.width=width
+    canvas.height=height
+	function line(){
+	if(!window.goose_alive==true){
+	var type=zombieType['goose']
+     	const y = Math.random() * (height + type.size);
+	zombies.push({...type,y});
+	goose_alive=true
+	}else {
+	var me=zombies.filter(z => z.goose==false)[0]
+	var goose=zombies.filter(z => z.goose==true)[0]
+	ctx.beginPath();
+	ctx.moveTo(me.x+me.size/2, me.y+me.size/2);
+	ctx.lineTo(goose.x+goose.size/2, goose.y+goose.size/2);
+	ctx.strokeStyle = "red";
+	ctx.stroke();
+	var coord=[Math.min(me.x+me.size/2,goose.x+goose.size/2),Math.min(me.y+me.size/2,goose.y+goose.size/2),Math.max(me.x+me.size/2,goose.x+goose.size/2),Math.max(me.x+me.size/2,goose.x+goose.size/2)]
+	var func=(me.y+me.size/2-goose.y-goose.size/2)/(me.x+me.size/2-goose.x-goose.size/2)
+	var plus=me.y-me.x*func
+	if (
+            coord[0] < player.x + player.width &&
+            coord[2] > player.x &&
+            func*(player.x)+plus < player.y + player.height &&
+            func*(player.x)+plus > player.y
+          ){
+	HP-=1
+	hpminus()
+	}
+}
+	}
+	function push(){player.x-=60}
+	function charm(){player.speed=-1;setTimeout(function toready(){player.speed=1},1000)}
+	function bomb(){
+	if(!window.bombercounter){bombercounter=1}else{bombercounter+=1}
+	var pmes=zombies.filter(z => z.san==true)
+	var me=pmes[bombercounter%pmes.length]
+	const angle = Math.atan2(player.y - me.y, player.x - me.x);
+        me.x += Math.cos(angle) * me.speed
+        me.y += Math.sin(angle) * me.speed
+	function respawnbomb(){
+	var type=zombieType['bomb']
+     	const y = me.y;
+	type.x=me.x
+	zombies.push({...type,y});
+}
+	if(!me.bomber){
+	me.bomber=window.setInterval(respawnbomb,800)}}
+	function spawnlucas(){
+	var me=zombies.filter(z => z.hola==true)[0]
+	var type=zombieType['lucas']
+     	var y = me.y+50;
+	type.x=me.x
+	zombies.push({...type,y});
+	var type=zombieType['lucas']
+     	var y = me.y-50;
+	type.x=me.x
+	zombies.push({...type,y});
+}
+	function speedspawner(){
+	var pmes=zombies.filter(z => z.spawner==true)
+	if(!window.spawnercounter){spawnercounter=1}else{spawnercounter+=1}
+	var me=pmes[spawnercounter%pmes.length]
+	if(!me.faster){me.faster=window.setInterval(spawnZombie,zombieRate)}
+}
+	function heal10(){
+	HP+=10
+	hpminus()
+}
+	piroses=[
+{bg:'#800000','img':'images/enemies/piros/0.png','act':function piromental(){HP-=0.001;pirosevent()}},
+{bg:'#000080','img':'images/enemies/piros/1.png','act':function gidromental(){bullets.forEach((bullet) => {if(!bullet.reverse){bullet.dx=-bullet.dx;bullet.dy=-bullet.dy;bullet.reverse=true}});pirosevent()}},
+{bg:'#000000','img':'images/enemies/piros/2.png','act':function litomental(){if(player.y<height){player.y+=(height-player.y)**2/height/8}else{HP-=0.01};pirosevent()}},
+{bg:'#008080','img':'images/enemies/piros/3.png','act':function atmomental(){var piros=zombies.filter(z => z.piros==true)[0];if(piros.hp){piros.hp+=0.001};pirosevent()}},
+{bg:'#808000','img':'images/enemies/piros/4.png',
+'act':function electromental(){
+	if(Math.floor(Math.random()*20)==0){
+	var piros=zombies.filter(z => z.piros==true)[0];
+	var angle = Math.atan2(player.y-25-piros.y, player.x-25-piros.x);
+      addserverbullet({
+        x: piros.x+50+Math.cos(angle)*piros.size,
+        y: piros.y+50+Math.sin(angle)*piros.size,
+        dx: Math.cos(angle) * bulletSpeed,
+        dy: Math.sin(angle) * bulletSpeed,
+	angle,
+	img: "gamers/pngtree-fire-ball-flame-from-burning-fuel-png-image_13083056.png",
+	height: 10,
+	width: 10,
+	damage: bulletDamage,
+	owner: 'piros',
+	id: Math.random()*1000,
+      })
+};pirosevent()}},
+{bg:'#800080','img':'images/enemies/piros/5.png','act':function astromental(){if(Math.floor(Math.random()*20)==0){var piros=zombies.filter(z => z.piros==true)[0];piros.y=Math.random()*height;piros.x=Math.random()*width};pirosevent()}},
+{bg:'#008000','img':'images/enemies/piros/6.png','act':function phitomental(){if(Math.floor(Math.random()*20)==0){player.speed=-player.speed}pirosevent()}},
+]
+	function pirosevent(){
+	var piros=zombies.filter(z => z.piros==true)[0]
+	var chocos=[38500,49700,60900,83300,94500,105700,117100,128200,139500,150800,162000,]
+	if (chocos.includes(songtimer%songpirostime)){
+	var type=zombieType['chocoboy']
+	type.x=piros.x
+	for(var i=0;i<height/type.size;i++){
+     		var y = i*type.size;
+		zombies.push({...type,y});
+}}
+	hpminus()
+}
+	songpirostime=196020
+	songtimer=0
+	cadrespiros=[
+'anim/piros/frame_07_delay-0.07s.jpg',
+'anim/piros/frame_08_delay-0.07s.jpg',
+'anim/piros/frame_10_delay-0.07s.jpg',
+'anim/piros/frame_12_delay-0.07s.jpg',
+'anim/piros/frame_14_delay-0.07s.jpg',
+'anim/piros/frame_16_delay-0.07s.jpg',
+'anim/piros/frame_18_delay-0.07s.jpg',
+'anim/piros/frame_22_delay-0.07s.jpg',
+'anim/piros/frame_24_delay-0.07s.jpg',
+'anim/piros/frame_26_delay-0.07s.jpg',
+'anim/piros/frame_22_delay-0.07s.jpg',
+'anim/piros/frame_16_delay-0.07s.jpg',
+'anim/piros/frame_12_delay-0.07s.jpg',
+'anim/piros/frame_08_delay-0.07s.jpg',]
+	function humor(){
+	var piros=zombies.filter(z => z.piros==true)[0]
+	piros.x=width/2
+	piros.y=height/2
+	piros.cadr=0
+	piros.anim=false
+	pirosIntervals=[
+	setInterval(function animare(){piros.anim=true;setTimeout(function stopanim(){piros.anim=false},1000)},2000),
+	setInterval(function anim(){if(piros.anim==true){piros.cadr+=1;piros.img=cadrespiros[piros.cadr%cadrespiros.length]}else{piros.img=piroses[curpiros].img}},50),
+	setInterval(function tsong(){songtimer+=10},10),
+	setInterval(piroses[curpiros].act,10),]
+	canvas.style.background=piroses[curpiros].bg
+	pirospos=[piros.x,piros.y]
+}
+	function nextpiros(){
+	pirosIntervals.forEach((inval) => {clearInterval(inval)})
+	curpiros+=1
+	var type=zombieType['piros']
+	type.x=pirospos[0]
+     	var y = pirospos[1];
+	zombies.push({...type,y});
+	setTimeout(humor,10)
+}
+	//actions
+	function backact(){acted=false;}
+	actions={
+'swords':function swords(){bulletDamage=5;bulletHeight=15;acted=true;setTimeout(function bswords(){bulletHeight=10;bulletDamage=1},3000);setTimeout(backact,5000)},
+'speed':function speed(){player.speed=5;acted=true;setTimeout(function bswords(){player.speed=5},5000);setTimeout(backact,7500)},
+'pause':function pause(){zombies.forEach((zombie) => {zombie.speed=0});acted=true;setTimeout(backact,6000)},
+'summon':function pause(){for(var i=0; i<5;i++){spawnZombie()};acted=true;setTimeout(backact,4000)},
+'charge':function pause(){for(var i=0; i<200;i++){
+player.x+=player.speedx;
+player.y+=player.speedy;
+zombies.forEach((zombie, index) => {
+    if (
+          zombie.x < player.x + player.width &&
+          zombie.x + zombie.size > player.x &&
+          zombie.y < player.y + player.height &&
+          zombie.y + zombie.size > player.y
+        ) {
+	zombie.hp-=1
+	    if(zombie.hp<=0){
+	      if(zombie.last==true){zombieCount-=1}
+	      if(zombie.dead){zombie.dead()}
+              zombies.splice(index, 1);
+	      score+=zombie.score
+	      document.getElementById("score").innerText='Score: '+score
+	    }
+        }
+    })
+};acted=true;setTimeout(backact,5000)},
+'shawuha':function shawuha(){
+spawnZombie()
+	var type=zombieType['shawuha']
+     	const y = Math.random() * (height + type.size);
+	zombies.push({...type,y});
+acted=true;setTimeout(backact,3000)},
+}
+    // Игрок (главный герой)
+    score=0
+    HP=100
+    level=0
+    levelType={
+'skibidi':{'regular':['Just_man','thing'],'last':['Eggman'],'count':20,'rate':2000,'music':basicmedia.firstlvl},
+'duck_of_negr':{'first':['egr'],'count':0,'rate':0,'music':'music/2min_loop_battle_03.mp3'},
+'end':{'regular':['thing'],'count':1000,'rate':1000,'music':'music/Smeshariki_-_Ot_vinta_revers_72719700.mp3'},
+'???':{'first':['piros'],'regular':['bek'],'count':60000,'rate':1500,'music':'music/secret.mp3'},
+'hacker':{'first':['Vovan'],'regular':['sanix','mnix','ulit'],'count':32,'rate':1500,'music':'music/final battle.mp3'},
+
+'skibidi2':{'regular':['toilet','zombieman'],'last':['bossman'],'count':30,'rate':2000,'music':'skibidi/Everybody_Wants_To_Rule_The_World_Lyrics.mp3.mpeg'},
+}
+    zombieType={
+'Just_man':{'size':30,'speed':2,'hp':1,'score':1,'damage':12,'img':'images/enemies/photo_2024-10-11_16-21-49.jpg','x':width/4*3},
+'thing':{'size':40,'speed':1,'hp':2,'score':1,'damage':10,'img':'images/enemies/photo_2025-01-14_19-59-12.jpg','x':width/4},
+'sanix':{'size':20,'speed':2,'hp':1,'score':1,'damage':0,'act':bomb,'san':true,'dead':function sandestroy(){clearInterval(selfzombie.bomber)},'img':'images/enemies/photo_2025-03-07_11-44-37.jpg','x':width/6*5},
+'bomb':{'size':30,'speed':0.25,'hp':1,'score':0,'damage':16,'img':'images/enemies/photo_2024-10-19_19-52-58.jpg','x':width/6*5},
+'chocoboy':{'size':30,'speed':0.1,'hp':10,'score':0,'damage':0,'img':'images/enemies/photo_2025-05-10_10-36-23.jpg','x':width/3*2},
+'mnix':{'size':50,'speed':1,'hp':5,'score':0,'damage':2,'attack':push,'img':'images/enemies/photo_2024-12-21_11-59-14.jpg','x':width/5*3},
+'ulit':{'size':40,'speed':2,'hp':3,'score':2,'damage':0,'attack':charm,'img':'images/enemies/photo_2024-12-23_15-06-57.jpg','x':width/5*3},
+'Vovan':{'size':75,'speed':1,'hp':18,'score':3,'damage':180,'img':'images/enemies/photo_2024-12-23_14-56-49.jpg','x':width/5*4, 'dead':spawnlucas, 'hola':true},
+'lucas':{'size':40,'speed':1,'hp':20,'score':2,'damage':120,'img':'images/enemies/q.jpg','x':width/4*3, 'act':speedspawner, 'spawner':true},
+'Eggman':{'size':80,'speed':1,'hp':16,'score':4,'damage':80,'img':'images/enemies/photo_2025-04-19_17-18-39.jpg','x':width/5*4, 'last':true},
+'egr':{'size':40,'speed':1/4,'hp':20,'score':6,'damage':140,'img':'images/enemies/photo_2025-04-04_19-50-24.jpg','x':width/5*4, 'act':line,last:true,'dead':function end(){level+=1;newlevel()},'goose':false},
+'goose':{'size':20,'speed':4,'hp':1,'score':1,'damage':15,'img':'images/enemies/photo_2025-04-05_17-09-54.jpg','x':width/3*2,'dead':function res(){goose_alive=false},'goose':true},
+'bek':{'size':50,'speed':5,'hp':1,'score':0,'damage':20,'img':'images/enemies/pers.jpg','x':width/2},
+'piros':{'size':100,'speed':0,'hp':100,'score':0,'noattack':true,'img':'images/enemies/piros/0.png','dead':nextpiros,'x':width/2,'piros':true},
+
+'shawuha':{'size':30,'speed':0,'hp':10,'score':0,'damage':0,'attack':heal10,'img':'gamers/Kebab-Roll-PNG-Download-Image.png','x':width/2},
+
+'toilet':{'size':30,'speed':2,'hp':4,'score':2,'damage':15,'img':'skibidi/b396eb0580110871bedabf0dd1cc2a34.jpg','x':width/5*4},
+'zombieman':{'size':40,'speed':1,'hp':3,'score':2,'damage':18,'img':'skibidi/ad728f0911c8f30694250215422b27dd.jpg','x':width/5*4},
+'bossman':{'size':50,'speed':0.5,'hp':12,'score':2,'damage':120,'img':'skibidi/2f5a349230121e8b73bfb722f7c47940.jpg','x':width/5*4, 'last':true},
+}
+    zombieRate=2000
+    zombieCount=20
+
+    // Укажите путь к вашей фотографии
+    // Поместите свою фотографию в ту же папку, где находится этот файл, и назовите её "player.png".
+
+    // Пули
+    bullets = [];
+
+    // Зомби
+    zombies = [];
+    zombieSpeed = 1;
+
+    // God
+	nicknames={'@Sanixxix':'Just_man','@manxinxx':'mnix','@Kiberkotleta1':'thing','@neeegooor':'egr','InteLeГуСь':'goose','@no_skill_just_doing':'Vovan','@Lesainb':'sanix','@Lst8rPl':'lucas','@uulypp':'ulit'}
+	function pswd(){
+	document.getElementById("cheat").innerHTML='<p>Введите Nikolaychik-пароль</p><input id="cheatcode"></input>'
+	document.getElementById('cheatcode').onchange=function cheat0(){
+  if(Object.keys(codes).includes(document.getElementById('cheatcode').value)){
+	if(localStorage.getItem(codes[document.getElementById('cheatcode').value])=='true'){localStorage.setItem(codes[document.getElementById('cheatcode').value],'false')}
+	else{localStorage.setItem(codes[document.getElementById('cheatcode').value],'true')}
+  }else if(document.getElementById('cheatcode').value=='#Nikto219'){comegod()}
+}
+	}
+	comegod=function comegod(){
+	localStorage.setItem('god','true')
+	document.getElementById("cheat").innerHTML='<p>Введите код: summon(nickname)/hp(number)/level(number)/score(number)/count(zombies,number)/rate(zombies,number)</p><input id="cheatcode"></input>'
+	document.getElementById('cheatcode').onchange=function cheat1(){usecheat(document.getElementById("cheatcode").value)}
+	}
+usecheat=function usecheat(string){
+  com=string.split(' ')[0]
+  tip=string.split(' ')[1]
+  if(com=='summon'){
+	var type=zombieType[nicknames[tip]]
+     	const y = Math.random() * (height + type.size);
+	zombies.push({...type,y});
+  }
+  else if(com=='hp'){
+    HP=Number(tip)
+    hpminus()
+  }
+  else if(com=='score'){
+	score=Number(tip)
+	document.getElementById("score").innerText='Score: '+score
+  }
+  else if(com=='level'){
+	level=Number(tip)
+	document.getElementById("level").innerText='Level: '+levels[level]
+	newlevel()
+  }
+  else if(com=='count'){
+    	zombieCount=Number(tip)
+  }
+  else if(com=='rate'){
+	zombieRate=Number(tip)
+  }
+  else if(com=='#Nikto219'){
+	localStorage.setItem('god','false')
+  }
+  else if(Object.keys(codes).includes(com)){
+	if(localStorage.getItem(codes[com])=='true'){localStorage.setItem(codes[com],'false')}
+	else{localStorage.setItem(codes[com],'true')}
+  }
+document.getElementById("cheatcode").value=''
+}
+if(localStorage.getItem('god')=='true'){comegod()}else{pswd()}
+
+    // Джойстик
+    joystick = document.getElementById("joystick");
+    joystickHandle = joystick.querySelector(".joystick-handle");
+    fireButton = document.getElementById("fireButton");
+    actButton = document.getElementById("actButton");
+    stick={x:0,y:0}
+    let joystickActive
+= false;
+
+    // События для джойстика
+    joystick.addEventListener("touchstart", (event) => {
+      joystickActive = true;
+      moveJoystick(event.touches[0]);
+    });
+
+    joystick.addEventListener("touchmove", (event) => {
+      if (joystickActive) {
+        moveJoystick(event.touches[0]);
+      }
+    });
+
+    joystick.addEventListener("touchend", () => {
+      joystickActive = false;
+        player.speedx = 0;
+        player.speedy = 0;
+      joystickHandle.style.transform = "translate(-50%, -50%)";
+    });
+
+    function moveJoystick(touch) {
+      const rect = joystick.getBoundingClientRect();
+      stick.x = touch.clientX - rect.left - rect.width / 2;
+      stick.y = touch.clientY - rect.top - rect.height / 2;
+      stick.distance = Math.sqrt(stick.x * stick.x + stick.y * stick.y);
+      stick.maxDistance = rect.width / 2;
+
+      if (stick.distance < stick.maxDistance) {
+        joystickHandle.style.transform = `translate(${stick.x}px, ${stick.y}px)`;
+        player.speedx = (stick.x / stick.maxDistance) * player.speed;
+        player.speedy = (stick.y / stick.maxDistance) * player.speed;
+      }
+    }
+    fireButton.addEventListener("touchstart", () => {
+      const angle = Math.atan2(stick.y, stick.x);
+      addserverbullet({
+        x: player.x+25+Math.cos(angle)*player.width,
+        y: player.y+25+Math.sin(angle)*player.height,
+        dx: Math.cos(angle) * bulletSpeed,
+        dy: Math.sin(angle) * bulletSpeed,
+	angle,
+	img: basicimg.bullet,
+	height: bulletHeight,
+	width: bulletWidth,
+	damage: bulletDamage,
+	owner: localStorage.getItem('nickname'),
+	id: Math.random()*1000,
+      });
+    });
+    actButton.addEventListener("touchstart", () => {
+	if(!window.acted==true){actions[player.action]()}
+    });
+// События для клавиш
+    document.addEventListener("keypress", (event) => {
+	if(event.key=='w'){
+	player.speedy =-player.speed
+      }
+	if(event.key=='a'){
+	player.speedx =-player.speed
+      }
+	if(event.key=='s'){
+	player.speedy = player.speed
+      }
+	if(event.key=='d'){
+	player.speedx = player.speed
+      }
+	if(event.key==' '){
+      var angle = Math.atan2(mouse.y-player.y, mouse.x-player.x);
+      addserverbullet({
+        x: player.x+25+Math.cos(angle)*player.width,
+        y: player.y+25+Math.sin(angle)*player.height,
+        dx: Math.cos(angle) * bulletSpeed,
+        dy: Math.sin(angle) * bulletSpeed,
+	angle,
+	img: basicimg.bullet,
+	height: bulletHeight,
+	width: bulletWidth,
+	damage: bulletDamage,
+	owner: localStorage.getItem('nickname'),
+	id: Math.random()*1000,
+      })}
+	if(event.key=='x' && !window.acted==true){
+	actions[player.action]()
+      }
+    });
+//updates
+	document.addEventListener("mousemove", (event) => {
+	mouse={'x':event.clientX,'y':event.clientY}
+    });
+	function updatePlayer(){
+	player.x+=player.speedx
+	player.y+=player.speedy
+	}
+	setInterval(function blast(){
+      	if(localStorage.getItem('autoblaster')=='true'){
+	if(!!('ontouchstart' in window || navigator.maxTouchPoints)){
+	var angle = Math.atan2(stick.y, stick.x);}
+	else if(window.mouse){var angle = Math.atan2(mouse.y-player.y, mouse.x-player.x)}else{var angle=0}
+        addserverbullet({
+        x: player.x+25+Math.cos(angle)*player.width,
+        y: player.y+25+Math.sin(angle)*player.height,
+        dx: Math.cos(angle) * bulletSpeed,
+        dy: Math.sin(angle) * bulletSpeed,
+	angle,
+	img: basicimg.bullet,
+	height: bulletHeight,
+	width: bulletWidth,
+	damage: bulletDamage,
+	owner: localStorage.getItem('nickname'),
+        })}},100)
+	setInterval(function actbtn(){if(window.acted==true){actButton.style.background='#0000ff7f'}else{actButton.style.background='#cfff007f'}},10)
+    // Функция для обновления пуль
+    function updateBullets() {
+      bullets.forEach((bullet, index) => {
+        bullet.x += bullet.dx;
+        bullet.y += bullet.dy;
+          if (
+            bullet.x < player.x + player.width &&
+            bullet.x > player.x &&
+            bullet.y < player.y + player.height &&
+            bullet.y > player.y
+          ){
+ 	    HP-=bullet.damage
+            bullets.splice(index, 1)
+	    hpminus()
+	}
+        // Удаляем пулю, если она выходит за пределы экрана
+        if
+(
+          bullet.x < 0 ||
+          bullet.x > width ||
+          bullet.y < 0 ||
+          bullet.y > height
+        ) {
+          spliceserverbullet(index, 1);
+        }
+      });
+    }
+	secretLevel=function secretLevel(){
+	levels.push('???')
+	continues()
+	newlevel()
+	document.getElementById("level").innerText='Level: '+levels[level]
+	curpiros=0
+	humor()
+}
+	function newlevel(){
+	if(window.zloop){clearInterval(zloop)}
+	if(level>=levels.length){win()}else{
+	document.getElementById("level").innerText='Level: '+levels[level]
+	HP=maxHP
+	document.getElementById("HP").innerText='HP: '+HP
+	document.getElementById("music").src=levelType[levels[level]]['music']
+	if(level==0){document.getElementById("music").currentTime=mememustimer}
+	document.getElementById("music").play()
+	zombieCount=levelType[levels[level]]['count']
+	zombieRate=levelType[levels[level]]['rate']
+    	if(levelType[levels[level]].regular){zloop=setInterval(spawnZombie, zombieRate)}
+	if(levelType[levels[level]]['first']){
+	      var type=zombieType[levelType[levels[level]]['first'][Math.floor(Math.random()*levelType[levels[level]]['first'].length)]]
+	      const y = Math.random() * (height + type.size);
+ 	      zombies.push({...type,y});
+}}}
+	function win(){
+	bodyfullHTML=document.body.innerHTML
+	document.body.innerHTML='<img src='+basicimg.win+' onclick="secretLevel()"><audio src="music/pobeda.mp3" id="win"></audio>'
+	document.getElementById('win').play()
+	}
+	//menu
+menu=function menu(){
+	if(window.zloop){clearInterval(zloop)}
+	bodyfullHTML=document.body.innerHTML
+	document.body.innerHTML='<button onclick="continues()">continue</button>'
+	if(localStorage.getItem('autoblaster')=='true'){document.body.innerHTML+='<button onclick="autoblastoff()">off auto</button>'}
+	else{document.body.innerHTML+='<button onclick="autoblaston()">on auto</button>'}
+	document.body.innerHTML+='<button onclick="onlinemenu()">online</button>'
+}
+autoblaston=function autoblaston(){
+	localStorage.setItem('autoblaster','true')
+}
+autoblastoff=function autoblastoff(){
+	localStorage.setItem('autoblaster','false')
+}
+continues=function continues(){
+	document.body.innerHTML=bodyfullHTML
+	canvas = document.getElementById("gameCanvas");
+    	ctx = canvas.getContext("2d");
+	if(localStorage.getItem('god')=='true'){comegod()}else{pswd()}
+    joystick = document.getElementById("joystick");
+    joystickHandle = joystick.querySelector(".joystick-handle");
+    fireButton = document.getElementById("fireButton");
+actButton = document.getElementById("actButton");
+	document.getElementById("music").src=levelType[levels[level]]['music']
+	document.getElementById("music").play()
+	//events
+    joystick.addEventListener("touchstart", (event) => {
+      joystickActive = true;
+      moveJoystick(event.touches[0]);
+    });
+
+    joystick.addEventListener("touchmove", (event) => {
+      if (joystickActive) {
+        moveJoystick(event.touches[0]);
+      }
+    });
+
+    joystick.addEventListener("touchend", () => {
+      joystickActive = false;
+        player.speedx = 0;
+        player.speedy = 0;
+      joystickHandle.style.transform = "translate(-50%, -50%)";
+    });
+    fireButton.addEventListener("touchstart", () => {
+      const angle = Math.atan2(stick.y, stick.x);
+      addserverbullet({
+        x: player.x+25+Math.cos(angle)*player.width,
+        y: player.y+25+Math.sin(angle)*player.height,
+        dx: Math.cos(angle) * bulletSpeed,
+        dy: Math.sin(angle) * bulletSpeed,
+	angle,
+	img: basicimg.bullet,
+	height: bulletHeight,
+	width: bulletWidth,
+	damage: bulletDamage,
+	owner: localStorage.getItem('nickname'),
+      });
+    });
+    actButton.addEventListener("touchstart", () => {
+	if(!window.acted==true){actions[player.action]()}
+    });
+    	// Размеры игрового поля
+    	width = innerWidth;
+    	height = Math.floor(innerHeight*0.8);
+	if(levelType[levels[level]].regular){zloop=setInterval(spawnZombie, zombieRate)}
+	gameLoop();
+}
+onlinemenu=function onlinemenu(){
+	document.body.innerHTML='<button onclick="continues()">continue</button><button onclick="hostonline()">host</button><button onclick="joinonline()">join</button><input id="nickname"></input>'
+	if(!localStorage.getItem('nickname')){localStorage.setItem('nickname','player'+Math.floor(Math.random()*1000000))}
+	document.getElementById('nickname').value=localStorage.getItem('nickname')
+	document.getElementById('nickname').onchange=function changenick(){localStorage.setItem('nickname',document.getElementById('nickname').value)}
+}
+        const peerConnection = new RTCPeerConnection({
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' } // Используем STUN-сервер Google для ICE-кандидатов
+            ]
+        });
+
+        dataChannel=null;
+
+        // Обработка ICE-кандидатов
+
+        // Когда соединение установлено
+        peerConnection.ondatachannel = (event) => {
+            dataChannel = event.channel;
+            setupDataChannel();
+        };
+
+        // Настройка событий dataChannel
+        function setupDataChannel() {
+            dataChannel.onopen = () => {
+		continues()
+            };
+
+            dataChannel.onmessage = (event) => {
+		console.log(event.data)
+		event=JSON.parse(event.data)
+		asistant=event.player
+		asisnick=event.nick
+		asisHP=event.HP
+		asisscore=event.score
+		zombies=event.zombies
+		bullets=event.bullets
+		levels=event.levels
+		if(level>event.level){level=event.level}
+            };
+        }
+
+        hostonline=async function hostonline(){
+            dataChannel = peerConnection.createDataChannel('game');
+            setupDataChannel();
+
+            const offer = await peerConnection.createOffer();
+            await peerConnection.setLocalDescription(offer);
+
+            navigator.clipboard.writeText(peerConnection.localDescription.type+'||||'+peerConnection.localDescription.sdp);
+	    connectmenu()
+        };
+
+        // Подключение к игре (Answer)
+        joinonline=async function joinonline(){
+            const buffer = await navigator.clipboard.readText();
+            var offer = new RTCSessionDescription();
+            offer.type = buffer.split('||||')[0];
+            offer.sdp = buffer.split('||||')[1];
+            await peerConnection.setRemoteDescription(offer);
+
+            const answer = await peerConnection.createAnswer();
+            await peerConnection.setLocalDescription(answer);
+
+            navigator.clipboard.writeText(peerConnection.localDescription.type+'||||'+peerConnection.localDescription.sdp);
+        };
+
+        // Установка ответа
+        cline=async function cline(){
+            const buffer = await navigator.clipboard.readText();
+            var answer = new RTCSessionDescription();
+            answer.type = buffer.split('||||')[0];
+            answer.sdp = buffer.split('||||')[1];
+            await peerConnection.setRemoteDescription(answer);
+
+	    if(window.dataChannel && dataChannel.readyState != 'open'){
+            dataChannel = peerConnection.createDataChannel('game');
+            setupDataChannel();
+
+            const offer = await peerConnection.createOffer();
+            await peerConnection.setLocalDescription(offer);
+
+            navigator.clipboard.writeText(peerConnection.localDescription.type+'||||'+peerConnection.localDescription.sdp);
+}
+        };
+connectmenu=function connectmenu(){
+	document.body.innerHTML='<button id="connection">connect</button>'
+	document.getElementById('connection').onclick=cline
+    }
+    function hpminus(){
+	  document.getElementById("HP").innerText='HP: '+HP
+	  if(HP<=0){
+          alert("Game Over! Score: "+score);
+	  document.body.innerHTML='<img src="'+basicimg.lose+'">'
+        }
+}
+    // Функция для создания зомби
+    function spawnZombie() {
+	if(level<levels.length){
+      if(zombieCount>0){
+      zombieCount-=1
+      var type=zombieType[levelType[levels[level]]['regular'][Math.floor(Math.random()*levelType[levels[level]]['regular'].length)]]
+      const y = Math.random() * (height + type.size);
+      zombies.push({...type,y});
+    }else if(zombieCount<-1){
+	if(window.zloop){clearInterval(zloop)}
+	level+=1
+	newlevel()
+    }else if(levelType[levels[level]]['last']){
+      if(zombieCount==0){
+      zombieCount-=1
+      var type=zombieType[levelType[levels[level]]['last'][Math.floor(Math.random()*levelType[levels[level]]['last'].length)]]
+      const y = Math.random() * (height + type.size);
+      zombies.push({...type,y});
+    }}else{zombieCount-=2}}}
+
+    // Функция для обновления зомби
+    function updateZombies() {
+      zombies.forEach((zombie, index) => {
+	selfzombie=zombie
+	if(!zombie.noact){
+        const angle = Math.atan2(player.y - zombie.y, player.x - zombie.x);
+        zombie.x += Math.cos(angle) * zombie.speed
+        zombie.y += Math.sin(angle) * zombie.speed
+};if(zombie.act){zombie.act()}
+        // Проверка на столкновение с игроком
+        if (
+          zombie.x < player.x + player.width &&
+          zombie.x + zombie.size > player.x &&
+          zombie.y < player.y + player.height &&
+          zombie.y + zombie.size > player.y
+        ) {
+	  if(zombie.attack){zombie.attack()};if(!zombie.noattack){
+	  if(zombie.dead){zombie.dead()}
+	  if(zombie.last==true){zombieCount-=1}
+          zombies.splice(index, 1);
+	  HP-=zombie.damage
+	  hpminus()
+        }}
+
+        // Проверка на попадание пули в зомби
+        bullets.forEach((bullet, bulletIndex) => {
+          if (
+            bullet.x < zombie.x + zombie.size &&
+            bullet.x > zombie.x &&
+            bullet.y < zombie.y + zombie.size &&
+            bullet.y > zombie.y
+          ) {
+ 	    zombie.hp-=bullet.damage
+	    if(zombie.hp<=0){
+	      if(zombie.last==true){zombieCount-=1}
+	      if(zombie.dead){zombie.dead()}
+              zombies.splice(index, 1);
+		if(bullet.owner==localStorage.getItem('nickname')){
+	      score+=zombie.score
+	      document.getElementById("score").innerText='Score: '+score
+	    }}
+            spliceserverbullet(bulletIndex, 1);
+          }
+        });
+      });
+    }
+    // Функция для отрисовки игрока
+    function drawPlayer() {
+ctx.fillStyle = "#ff007f";
+ctx.fillText(localStorage.getItem('nickname')+' #'+score,player.x, player.y-10)
+var img=new Image()
+img.src=player.image
+ctx.drawImage(img, player.x, player.y, player.width, player.height)
+    }
+    function drawAsistant() {
+if(asisHP>0){
+ctx.fillStyle = "#ff7f00";
+ctx.fillText(asisnick+' #'+asisscore,asistant.x, asistant.y-10)
+var img=new Image()
+img.src=asistant.image
+ctx.drawImage(img, asistant.x, asistant.y, asistant.width, asistant.height)
+}
+    }
+
+
+    // Функция для отрисовки пуль
+    function drawBullets() {
+      bullets.forEach((bullet) => {
+	var bulletImage=new Image()
+	bulletImage.src = bullet.img;
+        //ctx.translate(bullet.x+bulletWidth/2, bullet.y+bulletHeight/2);
+      	drawImage(bulletImage, bullet.x, bullet.y, bullet.width,bullet.height,bullet.angle)
+      });
+    }
+	function addserverbullet(bullet){
+bullets.push(bullet)
+}
+function spliceserverbullet(index,num){
+bullets.splice(index,num)
+}
+    // Функция для отрисовки зомби
+    function drawZombies() {
+      zombies.forEach((zombie) => {
+	var zombieImage=new Image()
+	zombieImage.src = zombie.img;
+      	ctx.drawImage(zombieImage, zombie.x, zombie.y, zombie.size, zombie.size);
+      });
+    }
+
+    // Главный игровой цикл
+    function gameLoop() {
+      ctx.clearRect(0, 0, width, height);
+
+	if(window.dataChannel && dataChannel.readyState == 'open'){
+dataChannel.send(JSON.stringify({
+player,
+'nick':localStorage.getItem('nickname'),
+HP,
+score,
+zombies,
+bullets,
+levels,
+level,
+}))
+drawAsistant()
+}
+
+      updatePlayer();
+      updateBullets();
+      updateZombies();
+
+	drawPlayer();
+	drawBullets();
+      drawZombies();
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    // Спавн зомби каждые 2 секунды
+    // Запуск игры
+    gameLoop();
+    newlevel()
+}
+function drawImage(image, x, y, scalex,scaley, rotation){
+    ctx.save()
+    ctx.setTransform(scalex/image.width, 0, 0, scaley/image.height, x, y); // sets scale and origin
+    ctx.rotate(rotation);
+    ctx.drawImage(image, -image.width / 2, -image.height / 2);
+    ctx.restore()
+}
+  </script>
+</body>
+</html>
